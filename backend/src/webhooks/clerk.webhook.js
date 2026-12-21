@@ -8,7 +8,14 @@ router.post("/", async (req, res) => {
   try {
     const signingSecret = process.env.CLERK_WEBHOOK_SIGNING_SECRET;
     if (!signingSecret) {
-      res.status(503).json({ message: "Webhook secret is not provided" });
+      res.status(503).json({
+  message: "Webhook secret is not provided",
+  service: process.env.RENDER_SERVICE_NAME,
+  commit: process.env.RENDER_GIT_COMMIT,
+  clerkKeys: Object.keys(process.env)
+    .filter((key) => key.includes("CLERK"))
+    .map((key) => JSON.stringify(key)),
+});
       return;
     }
 
